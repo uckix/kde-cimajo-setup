@@ -1,5 +1,5 @@
 {
   "name": "task-notify",
-  "version": "1.0.0",
-  "description": "Desktop notification with natural neural voice (Edge TTS) when Antigravity finishes a task."
+  "version": "1.1.0",
+  "description": "KDE desktop notification with crisp chime and automatic media pause/mute when Antigravity finishes a task."
 }

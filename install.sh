@@ -407,6 +407,28 @@ install_optional_native_tools() {
       warn "cargo (Rust) not installed — install rust & bubblewrap, then re-run to build burnit."
     fi
   fi
+
+  # 4. Antigravity Task Notify
+  if ask_optional \
+    "Antigravity Task Notify (Chime Alerts + Media Auto-Pause)" \
+    "Global Antigravity plugin (Stop hook + skill) that sends KDE desktop notifications with a crisp completion chime when tasks finish, briefly pausing Spotify/MPRIS media and muting other PipeWire streams while it rings." \
+    1; then
+    local tn_src="$REPO/09-optional-native-tools/task-notify"
+    local tn_dst="$HOME/.gemini/config/plugins/task-notify"
+    run mkdir -p "$tn_dst/scripts" "$tn_dst/skills/task-notify"
+    if [ "$DRY_RUN" = 0 ]; then
+      cp -a "$tn_src/plugin.json" "$tn_src/hooks.json" "$tn_src/config.json" "$tn_src/README.md" "$tn_dst/"
+      cp -a "$tn_src/scripts/." "$tn_dst/scripts/"
+      cp -a "$tn_src/skills/." "$tn_dst/skills/"
+      chmod +x "$tn_dst/scripts/"*.py
+      if have agy; then
+        agy plugin enable task-notify >/dev/null 2>&1 || true
+      fi
+    else
+      printf "${C_DIM}  [dry-run] install task-notify plugin to %s${C_RESET}\n" "$tn_dst"
+    fi
+    ok "Antigravity task-notify plugin installed to $tn_dst"
+  fi
 }
 
 apply_shortcuts() {

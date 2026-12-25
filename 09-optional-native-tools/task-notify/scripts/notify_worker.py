@@ -1,38 +1,25 @@
 #!/usr/bin/env python3
-"""Detached worker that sends a KDE/freedesktop desktop notification, pauses/mutes
-other playing media & audio streams, speaks via neural TTS, and cleanly restores media.
+"""Detached worker: sends a KDE desktop notification, briefly pauses MPRIS media
+& mutes other PipeWire/PulseAudio playback streams, plays the completion chime,
+and cleanly restores media right after.
 """
 from __future__ import annotations
 
 import base64
 import fcntl
-import hashlib
 import json
 import os
 import re
 import shutil
 import signal
 import subprocess
-import sys
 import time
 from pathlib import Path
 
 PLUGIN_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = PLUGIN_DIR / "config.json"
-CACHE_DIR = PLUGIN_DIR / "cache"
-VENV_PYTHON = PLUGIN_DIR / ".venv" / "bin" / "python"
 LOCK_FILE = Path(f"/tmp/agy-task-notify-{os.getuid()}.lock")
-PID_FILE = Path(f"/tmp/agy-task-notify-{os.getuid()}.pid")
-ERROR_LOG = CACHE_DIR / "last_error.log"
 HOME_RESOLVED = Path.home().resolve()
-
-
-def log_error(msg: str) -> None:
-    try:
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        ERROR_LOG.write_text(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {msg}\n", encoding="utf-8")
-    except Exception:
-        pass
 
 
 def ensure_session_env() -> dict[str, str]:
@@ -71,8 +58,8 @@ def load_config() -> dict:
 
 class MediaGuard:
     """Temporarily pauses playing MPRIS media players and mutes other active
-    PipeWire/PulseAudio playback streams while the notification speaks, then
-    restores only what it paused/muted.
+    PipeWire/PulseAudio playback streams while the notification chime plays,
+    then restores only what it paused/muted.
     """
 
     def __init__(
@@ -80,8 +67,8 @@ class MediaGuard:
         env: dict[str, str],
         pause_media: bool = True,
         mute_other_audio: bool = True,
-        pre_delay_ms: int = 120,
-        resume_delay_ms: int = 250,
+        pre_delay_ms: int = 100,
+        resume_delay_ms: int = 220,
     ) -> None:
         self.env = env
         self.pause_media = pause_media
@@ -109,14 +96,12 @@ class MediaGuard:
         except Exception:
             return []
 
-        services = []
+        playing = []
         for line in res.stdout.splitlines():
             parts = line.split()
-            if parts and parts[0].startswith("org.mpris.MediaPlayer2."):
-                services.append(parts[0])
-
-        playing = []
-        for svc in services:
+            if not parts or not parts[0].startswith("org.mpris.MediaPlayer2."):
+                continue
+            svc = parts[0]
             try:
                 prop = subprocess.run(
                     [
@@ -304,13 +289,6 @@ def extract_project_name(payload: dict) -> str | None:
     return None
 
 
-def humanize_project_for_speech(name: str) -> str:
-    cleaned = re.sub(r"[-_./]+", " ", name)
-    cleaned = re.sub(r"([a-z])([A-Z])", r"\1 \2", cleaned)
-    cleaned = re.sub(r"\s+", " ", cleaned).strip()
-    return cleaned[:40]
-
-
 def clean_snippet(text: str, limit: int = 140) -> str:
     text = re.sub(r"\s+", " ", (text or "")).strip()
     if len(text) <= limit:
@@ -319,7 +297,6 @@ def clean_snippet(text: str, limit: int = 140) -> str:
 
 
 def classify_event(payload: dict) -> tuple[str, str, str, str]:
-    """Return (kind, title_suffix, icon, urgency)."""
     reason = str(payload.get("terminationReason") or "NO_TOOL_CALL")
     if reason == "ERROR" or payload.get("error"):
         return ("error", "Task Error", "dialog-error", "critical")
@@ -328,28 +305,6 @@ def classify_event(payload: dict) -> tuple[str, str, str, str]:
     if reason == "USER_CANCELED":
         return ("canceled", "Task Canceled", "dialog-information", "low")
     return ("done", "Task Complete", "dialog-information", "normal")
-
-
-def build_speech_text(kind: str, project: str | None, cfg: dict) -> str:
-    msgs = cfg.get("messages") or {}
-    speak_project = bool(cfg.get("speak_project", True)) and bool(project)
-    spoken_proj = humanize_project_for_speech(project) if project else ""
-
-    if kind == "done":
-        if speak_project and spoken_proj:
-            tmpl = msgs.get("done_project") or "All done in {project}! Your task is complete."
-            return tmpl.format(project=spoken_proj)
-        return msgs.get("done") or "All done! Your task is complete."
-    if kind == "error":
-        if speak_project and spoken_proj:
-            tmpl = msgs.get("error_project") or "Heads up, Antigravity ran into an error in {project}."
-            return tmpl.format(project=spoken_proj)
-        return msgs.get("error") or "Heads up, Antigravity ran into an error."
-    if kind == "limit":
-        return msgs.get("limit") or "Antigravity stopped because it reached a limit."
-    if kind == "canceled":
-        return msgs.get("canceled") or "Task canceled."
-    return "All done! Your task is complete."
 
 
 def send_desktop_notification(title: str, body: str, icon: str, urgency: str, env: dict[str, str]) -> None:
@@ -368,133 +323,36 @@ def send_desktop_notification(title: str, body: str, icon: str, urgency: str, en
     ]
     try:
         subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
-    except Exception as exc:
-        log_error(f"notify-send failed: {exc}")
+    except Exception:
+        pass
 
 
-def synthesize_edge_tts(text: str, voice: str, rate: str, pitch: str, out_path: Path, timeout: float = 8.0) -> bool:
-    python_bin = str(VENV_PYTHON) if VENV_PYTHON.exists() else sys.executable
-    tmp_path = out_path.with_suffix(".tmp.mp3")
-    code = (
-        "import asyncio, sys, edge_tts\n"
-        "async def run():\n"
-        "    comm = edge_tts.Communicate(sys.argv[1], sys.argv[2], rate=sys.argv[3], pitch=sys.argv[4])\n"
-        "    await comm.save(sys.argv[5])\n"
-        "asyncio.run(run())\n"
-    )
-    try:
-        res = subprocess.run(
-            [python_bin, "-c", code, text, voice, rate, pitch, str(tmp_path)],
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            text=True,
-            timeout=timeout,
-        )
-        if res.returncode == 0 and tmp_path.exists() and tmp_path.stat().st_size > 256:
-            tmp_path.replace(out_path)
-            return True
-        if tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
-        log_error(f"edge-tts failed (rc={res.returncode}): {res.stderr.strip()}")
-    except Exception as exc:
-        if tmp_path.exists():
-            tmp_path.unlink(missing_ok=True)
-        log_error(f"edge-tts exception: {exc}")
-    return False
-
-
-def synthesize_piper_tts(text: str, cfg: dict, out_path: Path, timeout: float = 10.0) -> bool:
-    piper_bin = shutil.which("piper") or shutil.which("piper-tts")
-    if not piper_bin:
-        return False
-    model = str(cfg.get("piper_model") or "")
-    if not model:
-        models_dir = PLUGIN_DIR / "models"
-        if models_dir.is_dir():
-            onnx_files = sorted(models_dir.glob("*.onnx"))
-            if onnx_files:
-                model = str(onnx_files[0])
-    if not model or not Path(model).exists():
-        return False
-    tmp_path = out_path.with_suffix(".tmp.wav")
-    try:
-        res = subprocess.run(
-            [piper_bin, "--model", model, "--output_file", str(tmp_path)],
-            input=text,
-            text=True,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            timeout=timeout,
-        )
-        if res.returncode == 0 and tmp_path.exists() and tmp_path.stat().st_size > 256:
-            tmp_path.replace(out_path)
-            return True
-        tmp_path.unlink(missing_ok=True)
-    except Exception as exc:
-        tmp_path.unlink(missing_ok=True)
-        log_error(f"piper failed: {exc}")
-    return False
-
-
-def get_or_create_audio(text: str, kind: str, cfg: dict) -> Path | None:
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    voice = str(cfg.get("voice") or "en-US-AvaMultilingualNeural")
-    rate = str(cfg.get("rate") or "+4%")
-    pitch = str(cfg.get("pitch") or "+0Hz")
-    backend = str(cfg.get("backend") or "auto")
-
-    key = hashlib.sha256(f"{backend}|{voice}|{rate}|{pitch}|{text}".encode("utf-8")).hexdigest()[:16]
-    ext = ".wav" if backend == "piper" else ".mp3"
-    cached = CACHE_DIR / f"clip_{key}{ext}"
-    if cached.exists() and cached.stat().st_size > 256:
-        return cached
-
-    if backend in ("auto", "edge"):
-        if synthesize_edge_tts(text, voice, rate, pitch, cached):
-            return cached
-
-    if backend in ("auto", "piper"):
-        wav_cached = CACHE_DIR / f"clip_{key}.wav"
-        if wav_cached.exists() and wav_cached.stat().st_size > 256:
-            return wav_cached
-        if synthesize_piper_tts(text, cfg, wav_cached):
-            return wav_cached
-
-    for candidate in (
-        CACHE_DIR / f"fallback_{kind}.mp3",
-        CACHE_DIR / f"fallback_{kind}.wav",
-        CACHE_DIR / "fallback_done.mp3",
-        CACHE_DIR / "fallback_done.wav",
-    ):
-        if candidate.exists() and candidate.stat().st_size > 256:
-            return candidate
+def resolve_sound(kind: str, cfg: dict) -> Path | None:
+    key = f"sound_{kind}"
+    candidates = [
+        cfg.get(key),
+        cfg.get("sound_done"),
+        "/usr/share/sounds/freedesktop/stereo/complete.oga",
+        "/usr/share/sounds/freedesktop/stereo/bell.oga",
+    ]
+    for c in candidates:
+        if not c:
+            continue
+        p = Path(str(c)).expanduser()
+        if p.is_file():
+            return p
     return None
 
 
-def play_fallback_chime(kind: str, env: dict[str, str]) -> None:
-    sound_name = "dialog-error.oga" if kind == "error" else "complete.oga"
-    chime_file = Path("/usr/share/sounds/freedesktop/stereo") / sound_name
-    player = shutil.which("paplay") or shutil.which("pw-play")
-    if chime_file.exists() and player:
-        try:
-            subprocess.run([player, str(chime_file)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=4)
-        except Exception as exc:
-            log_error(f"fallback chime failed: {exc}")
-
-
-def play_audio(audio_path: Path, volume: int, env: dict[str, str], chime: bool = False) -> None:
-    if chime:
-        chime_file = Path("/usr/share/sounds/freedesktop/stereo/complete.oga")
-        paplay = shutil.which("paplay") or shutil.which("pw-play")
-        if chime_file.exists() and paplay:
-            try:
-                subprocess.run([paplay, str(chime_file)], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3)
-            except Exception:
-                pass
-
+def play_chime(sound_path: Path, volume: int, env: dict[str, str]) -> None:
     vol = max(10, min(130, int(volume)))
     cmd: list[str] | None = None
-    if shutil.which("mpv"):
+    if shutil.which("paplay"):
+        pa_vol = int(65536 * (vol / 100.0))
+        cmd = ["paplay", "--client-name=agy-task-notify", f"--volume={pa_vol}", str(sound_path)]
+    elif shutil.which("pw-play"):
+        cmd = ["pw-play", f"--volume={vol / 100.0:.2f}", str(sound_path)]
+    elif shutil.which("mpv"):
         cmd = [
             "mpv",
             "--no-config",
@@ -503,35 +361,15 @@ def play_audio(audio_path: Path, volume: int, env: dict[str, str], chime: bool =
             "--really-quiet",
             "--audio-client-name=agy-task-notify",
             f"--volume={vol}",
-            str(audio_path),
+            str(sound_path),
         ]
-    elif shutil.which("ffplay"):
-        cmd = ["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", "-volume", str(min(100, vol)), str(audio_path)]
-    elif shutil.which("mpg123"):
-        cmd = ["mpg123", "-q", str(audio_path)]
 
     if not cmd:
-        log_error("No audio player found (mpv/ffplay/mpg123)")
         return
-
-    proc: subprocess.Popen | None = None
     try:
-        proc = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        try:
-            PID_FILE.write_text(str(proc.pid), encoding="utf-8")
-        except Exception:
-            pass
-        proc.wait(timeout=20)
-    except Exception as exc:
-        if proc and proc.poll() is None:
-            proc.terminate()
-        log_error(f"audio playback failed: {exc}")
-    finally:
-        try:
-            if PID_FILE.exists():
-                PID_FILE.unlink(missing_ok=True)
-        except Exception:
-            pass
+        subprocess.run(cmd, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=8)
+    except Exception:
+        pass
 
 
 def check_min_turn_seconds(payload: dict, min_seconds: float) -> bool:
@@ -564,7 +402,7 @@ def check_min_turn_seconds(payload: dict, min_seconds: float) -> bool:
     return True
 
 
-def run_notification(payload: dict, cfg: dict | None = None, custom_text: str | None = None) -> None:
+def run_notification(payload: dict, cfg: dict | None = None) -> None:
     cfg = cfg if cfg is not None else load_config()
     if not check_min_turn_seconds(payload, float(cfg.get("min_turn_seconds", 0) or 0)):
         return
@@ -583,28 +421,26 @@ def run_notification(payload: dict, cfg: dict | None = None, custom_text: str | 
     elif snippet:
         body = snippet
     else:
-        body = custom_text or build_speech_text(kind, project, cfg)
+        body = "Your Antigravity task is complete."
 
     if cfg.get("desktop_notification", True):
         send_desktop_notification(title, body, icon, urgency, env)
 
-    if not cfg.get("voice_notification", True):
+    if not cfg.get("sound_notification", True):
         return
 
-    # Synthesize BEFORE pausing/muting media so music keeps playing while TTS generates!
-    speech_text = custom_text or build_speech_text(kind, project, cfg)
-    audio_path = get_or_create_audio(speech_text, kind, cfg)
+    sound_path = resolve_sound(kind, cfg)
+    if not sound_path:
+        return
 
-    # Serialize playback with a file lock so concurrent notifications never race
-    # on pausing/resuming media, and install signal handlers so media ALWAYS restores.
     with LOCK_FILE.open("w", encoding="utf-8") as lock_fh:
         fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX)
         guard = MediaGuard(
             env=env,
             pause_media=bool(cfg.get("pause_media", True)),
             mute_other_audio=bool(cfg.get("mute_other_audio", True)),
-            pre_delay_ms=int(cfg.get("pre_speech_delay_ms", 120)),
-            resume_delay_ms=int(cfg.get("resume_delay_ms", 250)),
+            pre_delay_ms=int(cfg.get("pre_sound_delay_ms", 100)),
+            resume_delay_ms=int(cfg.get("resume_delay_ms", 220)),
         )
 
         def _handle_sig(signum, frame):
@@ -615,15 +451,7 @@ def run_notification(payload: dict, cfg: dict | None = None, custom_text: str | 
         prev_int = signal.signal(signal.SIGINT, _handle_sig)
         try:
             with guard:
-                if audio_path:
-                    play_audio(
-                        audio_path,
-                        volume=int(cfg.get("volume", 95)),
-                        env=env,
-                        chime=bool(cfg.get("chime", False)),
-                    )
-                else:
-                    play_fallback_chime(kind, env)
+                play_chime(sound_path, volume=int(cfg.get("volume", 100)), env=env)
         finally:
             signal.signal(signal.SIGTERM, prev_term)
             signal.signal(signal.SIGINT, prev_int)

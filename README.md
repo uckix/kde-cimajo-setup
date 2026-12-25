@@ -23,7 +23,7 @@ Every active component of the setup — Plasma shell, KWin glass blur & dynamic 
 | **Terminals & Shells** | **Konsole** (`CimajoGlass`) · **Ghostty** (`cimajo.conf`) · **Alacritty** · **Fish**, **Zsh**, & **Bash** with unified `fzf`/`eza`/`bat` theme |
 | **TUI & Desktop Apps** | **Fastfetch** · **btop** (`cimajo.theme`) · **Cava** shaders · **Micro** (Catppuccin Macchiato) · **Dolphin** · **Kate** · **Spectacle** |
 | **Touchpad Gestures** | **InputActions** native Wayland 3- & 4-finger swipes and pinches |
-| **Optional Native Tools** | [**linPixel**](https://github.com/uckix/linPixel) (Dynamic Island notch) · [**kuse**](https://github.com/uckix/kuse) (keyboard smart pointer) · **Burn-It** (ephemeral bubblewrap sandboxes) |
+| **Optional Native Tools** | [**linPixel**](https://github.com/uckix/linPixel) (Dynamic Island notch) · [**kuse**](https://github.com/uckix/kuse) (keyboard smart pointer) · **Burn-It** (ephemeral bubblewrap sandboxes) · **task-notify** (Antigravity chime alerts & media auto-pause) |
 
 ---
 
@@ -42,7 +42,7 @@ kde-cimajo-setup/
 ├── 06-terminals-and-shell/          # Konsole, Ghostty, Alacritty + Fish, Zsh, Bash configs
 ├── 07-tui-and-apps/                 # Fastfetch, btop, Cava, Micro, Kate
 ├── 08-gestures-and-automation/      # InputActions Wayland gestures, helper scripts, autostart, systemd user units
-└── 09-optional-native-tools/        # linPixel, kuse, and bundled Burn-It Rust source + sanitized configs
+└── 09-optional-native-tools/        # linPixel, kuse, bundled Burn-It Rust source, and Antigravity task-notify plugin
 ```
 
 ---
@@ -50,7 +50,7 @@ kde-cimajo-setup/
 ## Quick Start
 
 ### 1. Interactive Install (Recommended)
-Clones the repo, backs up your existing configs to `~/.local/state/cimajo-backup-<timestamp>/`, installs the core setup, and prompts you (with a short description of each component) for packages, shell configs, SDDM, lockscreen override, and optional companion tools (`linPixel`, `kuse`, `Burn-It`):
+Clones the repo, backs up your existing configs to `~/.local/state/cimajo-backup-<timestamp>/`, installs the core setup, and prompts you (with a short description of each component) for packages, shell configs, SDDM, lockscreen override, and optional companion tools (`linPixel`, `kuse`, `Burn-It`, `task-notify`):
 
 ```bash
 git clone https://github.com/uckix/kde-cimajo-setup.git ~/kde-cimajo-setup

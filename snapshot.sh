@@ -131,4 +131,16 @@ with open(sys.argv[2], "w") as f:
 PY
 fi
 
+# 09 - Antigravity task-notify plugin refresh
+if [ -d "$HOME/.gemini/config/plugins/task-notify" ]; then
+  mkdir -p "$REPO/09-optional-native-tools/task-notify"
+  rsync -a --delete \
+    --exclude='.venv/' \
+    --exclude='cache/' \
+    --exclude='__pycache__/' \
+    --exclude='*.pyc' \
+    "$HOME/.gemini/config/plugins/task-notify/" \
+    "$REPO/09-optional-native-tools/task-notify/"
+fi
+
 printf '\033[1;32m  ✓\033[0m Snapshot refreshed! Review changes with: git -C "%s" status -s\n' "$REPO"

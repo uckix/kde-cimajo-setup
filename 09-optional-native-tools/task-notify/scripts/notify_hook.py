@@ -31,10 +31,9 @@ def load_config() -> dict:
 def should_notify(payload: dict, cfg: dict) -> bool:
     if not cfg.get("enabled", True):
         return False
-    if not cfg.get("desktop_notification", True) and not cfg.get("voice_notification", True):
+    if not cfg.get("desktop_notification", True) and not cfg.get("sound_notification", True):
         return False
 
-    # Wait until background tasks have completed if fullyIdle is explicitly False.
     if payload.get("fullyIdle") is False:
         return False
 
@@ -44,7 +43,6 @@ def should_notify(payload: dict, cfg: dict) -> bool:
     if reason == "ERROR" and not cfg.get("notify_on_error", True):
         return False
 
-    # Debounce rapid duplicate stops.
     cooldown = float(cfg.get("cooldown_seconds", 2.0) or 0)
     now = time.time()
     if cooldown > 0:
@@ -74,8 +72,7 @@ def main() -> int:
     if should_notify(payload, cfg):
         try:
             env = os.environ.copy()
-            encoded = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
-            env["AGY_NOTIFY_PAYLOAD"] = encoded
+            env["AGY_NOTIFY_PAYLOAD"] = base64.b64encode(json.dumps(payload).encode("utf-8")).decode("ascii")
             subprocess.Popen(
                 [sys.executable, str(WORKER_SCRIPT)],
                 cwd=str(PLUGIN_DIR),
