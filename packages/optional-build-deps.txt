@@ -1,0 +1,10 @@
+# Optional build/runtime dependencies for companion native tools in 09-optional-native-tools/
+
+# linPixel (Dynamic Island notch for KDE Plasma 6)
+# Arch: qt6-base qt6-declarative qt6-multimedia qt6-svg layer-shell-qt kwindowsystem networkmanager-qt bluez-qt
+
+# kuse (Keyboard-driven smart pointer)
+# Arch: python python-gobject at-spi2-core
+
+# burn-it (Ephemeral sandboxed workspace & burner identity manager)
+# Arch: rust bubblewrap

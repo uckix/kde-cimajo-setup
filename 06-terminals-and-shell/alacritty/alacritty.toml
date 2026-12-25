@@ -1,0 +1,95 @@
+# cimajo Alacritty configuration
+[general]
+live_config_reload = true
+
+[env]
+TERM = "xterm-256color"
+
+[window]
+dimensions = { columns = 120, lines = 34 }
+padding = { x = 10, y = 8 }
+dynamic_padding = true
+decorations = "Full"
+opacity = 0.88
+blur = true
+title = "Alacritty"
+class = { instance = "Alacritty", general = "Alacritty" }
+decorations_theme_variant = "Dark"
+
+[scrolling]
+history = 10000
+multiplier = 3
+
+[font]
+normal = { family = "JetBrainsMonoNL Nerd Font", style = "Regular" }
+bold = { family = "JetBrainsMonoNL Nerd Font", style = "Bold" }
+italic = { family = "JetBrainsMonoNL Nerd Font", style = "Italic" }
+bold_italic = { family = "JetBrainsMonoNL Nerd Font", style = "Bold Italic" }
+size = 10.0
+offset = { x = 0, y = 1 }
+
+[colors]
+draw_bold_text_with_bright_colors = true
+
+[colors.primary]
+background = "#0c0e11"
+foreground = "#f2f4f8"
+dim_foreground = "#9aa0aa"
+bright_foreground = "#ffffff"
+
+[colors.cursor]
+text = "#0c0e11"
+cursor = "#f2f4f8"
+
+[colors.selection]
+text = "#ffffff"
+background = "#2a2e34"
+
+[colors.normal]
+black = "#14161a"
+red = "#d9656e"
+green = "#65b884"
+yellow = "#dfa665"
+blue = "#7a9ec2"
+magenta = "#ad85bf"
+cyan = "#73b3bd"
+white = "#c8ccd4"
+
+[colors.bright]
+black = "#585d66"
+red = "#e67e86"
+green = "#7fd19d"
+yellow = "#edc480"
+blue = "#94b8dc"
+magenta = "#c49fd6"
+cyan = "#8ecdd6"
+white = "#ffffff"
+
+[selection]
+semantic_escape_chars = ",│`|:\"' ()[]{}<>\t"
+save_to_clipboard = true
+
+[cursor]
+style = { shape = "Block", blinking = "Off" }
+unfocused_hollow = true
+
+[mouse]
+hide_when_typing = true
+bindings = [
+  { mouse = "Middle", mods = "None", action = "PasteSelection" },
+]
+
+[keyboard]
+bindings = [
+  { key = "Paste", mods = "None", action = "Paste" },
+  { key = "Copy", mods = "None", action = "Copy" },
+  { key = "PageUp", mods = "Shift", mode = "~Alt", action = "ScrollPageUp" },
+  { key = "PageDown", mods = "Shift", mode = "~Alt", action = "ScrollPageDown" },
+  { key = "Home", mods = "Shift", mode = "~Alt", action = "ScrollToTop" },
+  { key = "End", mods = "Shift", mode = "~Alt", action = "ScrollToBottom" },
+  { key = "V", mods = "Control|Shift", action = "Paste" },
+  { key = "C", mods = "Control|Shift", action = "Copy" },
+  { key = "Key0", mods = "Control", action = "ResetFontSize" },
+  { key = "Equals", mods = "Control", action = "IncreaseFontSize" },
+  { key = "Minus", mods = "Control", action = "DecreaseFontSize" },
+]

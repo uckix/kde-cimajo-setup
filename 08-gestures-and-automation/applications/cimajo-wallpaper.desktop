@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=cimajo Wallpaper Picker
+Comment=Pick a cimajo wallpaper with animated reveal & frosted lockscreen sync
+Exec=@HOME@/.local/bin/cimajo-wallpaper
+Icon=preferences-desktop-wallpaper
+Categories=Settings;

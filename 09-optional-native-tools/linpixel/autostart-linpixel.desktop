@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=linPixel
+Comment=Dynamic notch for KDE Plasma
+Exec=@HOME@/.local/bin/linpixel
+Icon=linpixel
+X-KDE-autostart-phase=2
+Terminal=false

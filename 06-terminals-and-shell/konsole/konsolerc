@@ -1,0 +1,29 @@
+MenuBar=Disabled
+
+[Desktop Entry]
+DefaultProfile=CimajoGlass.profile
+
+[General]
+ConfigVersion=1
+
+[KonsoleWindow]
+RememberWindowSize=false
+ShowTerminalSizeHint=false
+ShowWindowTitleOnTitleBar=true
+
+[MainWindow]
+MenuBar=Disabled
+ToolBarsMovable=Disabled
+
+[Notification Messages]
+CloseAllEmptyTabs=false
+CloseAllTabs=true
+
+[TabBar]
+CloseTabOnMiddleMouseButton=true
+NewTabBehavior=PutNewTabAfterCurrentTab
+TabBarPosition=Top
+TabBarVisibility=ShowTabBarWhenNeeded
+
+[UiSettings]
+ColorScheme=

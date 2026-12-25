@@ -1,0 +1,59 @@
+# Native Wayland Touchpad Gestures for cimajo (KDE Plasma 6 + InputActions)
+# Drives Virtual Desktop Switching, 3D Cube, Fullscreen, Show Desktop, and linPixel Dynamic Island
+touchpad:
+  gestures:
+    - type: swipe
+      direction: left
+      conditions:
+        - $fingers == 3
+      actions:
+        - on: begin
+          command: "qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut 'Switch to Next Desktop'"
+
+    - type: swipe
+      direction: right
+      conditions:
+        - $fingers == 3
+      actions:
+        - on: begin
+          command: "qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut 'Switch to Previous Desktop'"
+
+    - type: swipe
+      direction: up
+      conditions:
+        - $fingers == 3
+      actions:
+        - on: begin
+          command: "qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut 'Cube Switch Toggle'"
+
+    - type: swipe
+      direction: down
+      conditions:
+        - $fingers == 3
+      actions:
+        - on: begin
+          command: "qdbus6 org.kde.kglobalaccel /component/linpixel org.kde.kglobalaccel.Component.invokeShortcut 'toggle'"
+
+    - type: swipe
+      direction: up
+      conditions:
+        - $fingers == 4
+      actions:
+        - on: begin
+          command: "qdbus6 org.kde.kglobalaccel /component/linpixel org.kde.kglobalaccel.Component.invokeShortcut 'launcher'"
+
+    - type: swipe
+      direction: down
+      conditions:
+        - $fingers == 4
+      actions:
+        - on: begin
+          command: "qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut 'Show Desktop'"
+
+    - type: pinch
+      direction: out
+      conditions:
+        - $fingers >= 3
+      actions:
+        - on: begin
+          command: "qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut 'Window Fullscreen'"

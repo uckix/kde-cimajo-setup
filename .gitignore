@@ -1,0 +1,24 @@
+# Build outputs & caches
+target/
+build/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.o
+*.so
+09-optional-native-tools/task-notify/cache/
+
+# OS & Editor junk
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# Local personal backups / secrets
+*.local
+.env
+backups/

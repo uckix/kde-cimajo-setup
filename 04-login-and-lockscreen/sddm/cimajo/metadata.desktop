@@ -1,0 +1,7 @@
+[SddmGreeterTheme]
+Name=cimajo
+Description=Minimalist dark Wayland SDDM login theme for cimajo
+Author=uckix
+Type=sddm-theme
+Version=1.0
+QtVersion=6

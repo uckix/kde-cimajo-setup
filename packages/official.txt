@@ -1,0 +1,43 @@
+# Official Arch / CachyOS packages for cimajo (KDE Plasma 6 Wayland)
+# Install: sudo pacman -S --needed - < packages/official.txt
+
+# KDE & Theme Engines
+breeze-gtk
+kde-gtk-config
+kdeplasma-addons
+kvantum
+xsettingsd
+
+# Fonts
+inter-font
+ttf-jetbrains-mono-nerd
+noto-fonts
+noto-fonts-emoji
+noto-fonts-cjk
+awesome-terminal-fonts
+
+# Terminals & Shells
+konsole
+ghostty
+alacritty
+fish
+zsh
+eza
+bat
+fzf
+
+# TUI & CLI Aesthetics
+fastfetch
+btop
+cava
+micro
+
+# Wayland, Qt Tools & Installer Helpers
+wl-clipboard
+ffmpeg
+qt6-declarative
+qt6-tools
+python-gobject
+git
+curl
+rsync

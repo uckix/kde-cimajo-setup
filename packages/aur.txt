@@ -1,0 +1,11 @@
+# AUR packages for cimajo (KDE Plasma 6 Wayland)
+# Install with paru/yay: paru -S --needed - < packages/aur.txt
+
+darkly-bin
+kwin-effects-glass-git
+colloid-icon-theme-git
+plasma6-applets-panel-colorizer
+plasma6-applets-appgrid
+kwin-scripts-krohnkite-git
+inputactions-kwin
+inputactions-kwin-alpm-hook

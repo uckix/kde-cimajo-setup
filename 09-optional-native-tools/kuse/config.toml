@@ -1,0 +1,18 @@
+# kuse settings - remove the leading '#' to change a value, then run: kuse restart
+
+# Key combination that turns kuse on/off (any KDE shortcut, e.g. "Meta+Space", "Meta+Alt+K").
+# You can also change it later in System Settings > Shortcuts > "kuse: toggle smart pointer".
+#hotkey = "Meta+Space"
+
+# Smooth glide when the pointer jumps to a target.
+#glide = true
+#glide_min_ms = 90      # short jumps
+#glide_max_ms = 220     # long jumps
+
+# Shift + W/A/S/D free movement (pixels per second).
+#free_move_start_speed = 150
+#free_move_top_speed = 1800
+#free_move_accel_seconds = 0.8
+
+# How far W/A/S/D nudges the pointer when there is nothing clickable in that direction.
+#nudge_px = 60

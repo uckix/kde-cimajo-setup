@@ -1,0 +1,34 @@
+@import 'colors.css';
+
+/* Unified Vantablack / Darkly palette for GTK4 & libadwaita apps */
+@define-color accent_color #c4c6ca;
+@define-color accent_bg_color #585c62;
+@define-color accent_fg_color #ffffff;
+
+@define-color window_bg_color #1c1f22;
+@define-color window_fg_color #fcfcfd;
+
+@define-color view_bg_color #131518;
+@define-color view_fg_color #fcfcfd;
+
+@define-color headerbar_bg_color #202326;
+@define-color headerbar_fg_color #fcfcfd;
+@define-color headerbar_border_color #36393e;
+@define-color headerbar_backdrop_color #1c1f22;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+
+@define-color sidebar_bg_color #181a1d;
+@define-color sidebar_fg_color #fcfcfd;
+@define-color sidebar_backdrop_color #16181b;
+@define-color sidebar_shade_color rgba(0, 0, 0, 0.28);
+
+@define-color card_bg_color #25282c;
+@define-color card_fg_color #fcfcfd;
+@define-color card_shade_color rgba(0, 0, 0, 0.25);
+
+@define-color dialog_bg_color #202326;
+@define-color dialog_fg_color #fcfcfd;
+
+@define-color popover_bg_color #202326;
+@define-color popover_fg_color #fcfcfd;
+@define-color popover_shade_color rgba(0, 0, 0, 0.35);

@@ -1,0 +1,11 @@
+{
+  "task-notify": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ./scripts/notify_hook.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

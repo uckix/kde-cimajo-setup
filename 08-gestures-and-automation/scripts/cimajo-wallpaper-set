@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Set the desktop wallpaper via the "funstorm.reveal" animated wallpaper plugin
+# and asynchronously generate a frosted dark-glass lockscreen image for KScreenLocker.
+img=$(realpath "$1") || exit 1; [ -f "$img" ] || exit 1
+js_img=${img//\\/\\\\}; js_img=${js_img//\'/\\\'}
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+desktops().forEach(function (d) {
+  if (d.wallpaperPlugin !== 'funstorm.reveal') d.wallpaperPlugin = 'funstorm.reveal';
+  d.currentConfigGroup = ['Wallpaper', 'funstorm.reveal', 'General'];
+  d.writeConfig('Image', 'file://$js_img');
+});" >/dev/null
+mkdir -p "$HOME/.local/state" && printf '%s\n' "$img" > "$HOME/.local/state/cimajo-wallpaper-current"
+
+# Background lockscreen sync (frosted dark glass variant via ffmpeg if available, else direct image)
+(
+  lock_img="$HOME/.local/state/cimajo-lockscreen.png"
+  if command -v ffmpeg >/dev/null 2>&1; then
+    ffmpeg -y -loglevel error -i "$img" -vf "scale=1920:-2,gblur=sigma=22,eq=brightness=-0.08:saturation=0.9" -frames:v 1 "$lock_img.tmp.png" && mv -f "$lock_img.tmp.png" "$lock_img" || cp -f "$img" "$lock_img"
+  else
+    cp -f "$img" "$lock_img"
+  fi
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --key WallpaperPlugin "org.kde.image"
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$lock_img"
+) >/dev/null 2>&1 &

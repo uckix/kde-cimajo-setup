@@ -1,0 +1,27 @@
+{
+  "enabled": true,
+  "desktop_notification": true,
+  "voice_notification": true,
+  "voice": "en-US-AvaMultilingualNeural",
+  "rate": "+4%",
+  "pitch": "+0Hz",
+  "volume": 95,
+  "chime": false,
+  "pause_media": true,
+  "mute_other_audio": true,
+  "pre_speech_delay_ms": 120,
+  "resume_delay_ms": 250,
+  "speak_project": true,
+  "notify_on_error": true,
+  "notify_on_cancel": false,
+  "cooldown_seconds": 2.0,
+  "min_turn_seconds": 0,
+  "messages": {
+    "done": "All done! Your task is complete.",
+    "done_project": "All done in {project}! Your task is complete.",
+    "error": "Heads up, Antigravity ran into an error.",
+    "error_project": "Heads up, Antigravity ran into an error in {project}.",
+    "limit": "Antigravity stopped because it reached a limit.",
+    "canceled": "Task canceled."
+  }
+}

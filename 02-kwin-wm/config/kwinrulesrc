@@ -1,0 +1,43 @@
+[General]
+Order=cimajo-firefox-no-steal,cimajo-no-maximize,cimajo-telegram-no-steal,cimajo-firefox-pip,cimajo-borderless-terminals
+
+[cimajo-borderless-terminals]
+Description=Borderless terminals to maximize vertical screen height
+decorationpolicy=none
+decorationpolicyrule=2
+types=1
+wmclass=konsole|Alacritty|com.mitchellh.ghostty
+wmclasscomplete=false
+wmclassmatch=3
+
+[cimajo-firefox-no-steal]
+Description=Firefox: don't steal focus or switch desktops
+fsplevel=3
+fsplevelrule=2
+wmclass=firefox
+wmclassmatch=2
+
+[cimajo-firefox-pip]
+Description=Firefox PiP
+above=true
+aboverule=2
+title=Picture-in-Picture
+titlematch=1
+wmclass=firefox
+wmclassmatch=1
+
+[cimajo-no-maximize]
+Description=No maximize (tiling; use Meta+F for fullscreen)
+maximizehoriz=false
+maximizehorizrule=2
+maximizevert=false
+maximizevertrule=2
+types=1
+wmclassmatch=0
+
+[cimajo-telegram-no-steal]
+Description=Telegram: don't steal focus or switch desktops
+fsplevel=3
+fsplevelrule=2
+wmclass=telegram
+wmclassmatch=2

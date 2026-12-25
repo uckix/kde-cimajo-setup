@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Desktop double-click wallpaper patch
+Exec=@HOME@/.local/bin/desktop-dblclick-patch --restart
+NoDisplay=true
+X-KDE-autostart-phase=1
